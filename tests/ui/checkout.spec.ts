@@ -1,6 +1,6 @@
-import { test, expect } from './fixtures';
-import { parsePrice } from './pages/InventoryPage';
-import type { CustomerInfo } from './pages/CheckoutPage';
+import { test, expect } from '../../src/ui/fixtures';
+import { parsePrice } from '../../src/ui/pages/InventoryPage';
+import type { CustomerInfo } from '../../src/ui/pages/CheckoutPage';
 
 const CUSTOMER: CustomerInfo = { firstName: 'Taras', lastName: 'Tester', postalCode: '79000' };
 

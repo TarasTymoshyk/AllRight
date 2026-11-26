@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures';
-import { ADMIN, buildBooking, isoDate, type CreatedBooking } from './data/booking';
+import { test, expect } from '../../src/api/fixtures';
+import { ADMIN, buildBooking, isoDate, type CreatedBooking } from '../../src/api/data/booking';
 import type { APIResponse } from '@playwright/test';
 
 /**

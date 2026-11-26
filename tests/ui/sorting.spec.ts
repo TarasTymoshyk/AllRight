@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures';
-import type { SortOption } from './pages/InventoryPage';
+import { test, expect } from '../../src/ui/fixtures';
+import type { SortOption } from '../../src/ui/pages/InventoryPage';
 
 const cases: { option: SortOption; label: string; by: 'name' | 'price'; desc: boolean }[] = [
   { option: 'az', label: 'Name (A to Z)', by: 'name', desc: false },

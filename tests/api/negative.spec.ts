@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures';
-import { ADMIN, buildBooking } from './data/booking';
+import { test, expect } from '../../src/api/fixtures';
+import { ADMIN, buildBooking } from '../../src/api/data/booking';
 
 test.describe('Booking API: negative cases', () => {
   test('update without a token is rejected with 403 and the booking is unchanged', async ({ api, booking }) => {

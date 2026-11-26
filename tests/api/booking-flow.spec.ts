@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures';
-import { ADMIN, buildBooking, isoDate, type Booking, type CreatedBooking } from './data/booking';
+import { test, expect } from '../../src/api/fixtures';
+import { ADMIN, buildBooking, isoDate, type Booking, type CreatedBooking } from '../../src/api/data/booking';
 
 test.describe('Booking lifecycle', () => {
   test('auth -> create -> update -> delete -> booking is gone', async ({ api, cleanup }) => {

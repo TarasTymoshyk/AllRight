@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures';
-import { PASSWORD, USERS } from './data/users';
+import { test, expect } from '../../src/ui/fixtures';
+import { PASSWORD, USERS } from '../../src/ui/data/users';
 
 /**
  * Each test here describes the EXPECTED behaviour and is marked with test.fail(),

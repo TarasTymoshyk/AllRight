@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures';
-import { PASSWORD, USERS } from './data/users';
+import { test, expect } from '../../src/ui/fixtures';
+import { PASSWORD, USERS } from '../../src/ui/data/users';
 
 test.describe('Login', () => {
   test('standard_user logs in and lands on the product catalog', async ({ page, loginPage, inventoryPage }) => {

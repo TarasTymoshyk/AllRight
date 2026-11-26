@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect } from '../../src/ui/fixtures';
 
 test.describe('Catalog', () => {
   test('every product card is complete and the product page matches the card', async ({ page, loggedIn, productPage }) => {

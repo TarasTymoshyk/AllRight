@@ -33,17 +33,18 @@ npm run typecheck                              # tsc --noEmit
 ## Структура
 
 ```
-tests/
+src/                тестовий фреймворк (без тестів)
   ui/
     pages/          Page Objects: Login, Header, Inventory, Product, Cart, Checkout
     data/users.ts   облікові дані (з env)
     fixtures.ts     page objects + фікстура loggedIn
-    *.spec.ts       login, catalog, sorting, cart, checkout, known-bugs
   api/
     client/         BookingClient: тонка обгортка, повертає сирий APIResponse
     data/           типи + buildBooking() з унікальними даними
     fixtures.ts     api, token, booking, cleanup (видалення створених бронювань)
-    *.spec.ts       booking-flow, negative, known-bugs
+tests/              лише специ
+  ui/*.spec.ts      login, catalog, sorting, cart, checkout, known-bugs
+  api/*.spec.ts     booking-flow, negative, known-bugs
 ```
 
 ## Що покрито
@@ -72,7 +73,7 @@ tests/
 | Неіснуюче бронювання | 404 |
 | Невірний пароль | токен не видається |
 
-**Відомі баги.** Кожен із них оформлено тестом в `known-bugs.spec.ts`: 4 для UI і 7 для API.
+**Відомі баги.** Кожен із них оформлено тестом в `known-bugs.spec.ts`: 4 баги UI (4 тести) і 6 багів API (7 тестів, BUG-API-05 перевіряється двома).
 Тест описує *очікувану* поведінку й позначений `test.fail()`. Поки баг існує, CI зелений, а у звіті такий тест видно як expected failure.
 Коли баг виправлять, тест неочікувано пройде і прогін стане червоним. Тоді треба зняти `test.fail()`, і тест перетвориться на звичайний регресійний.
 
@@ -92,90 +93,184 @@ tests/
 
 ## Знайдені баги
 
-Середовище для всіх перевірок: Chromium; сайти перевірено 25.11.2026.
+Кожен баг відтворено з чистого стану, звірено з документацією і закріплено тестом `@known-bug`. Дата перевірки 25.11.2026.
 
-### BUG-UI-01. Замовлення оформлюється з порожнім кошиком (Major)
-**Кроки**
-1. Увійти як `standard_user`. Кошик порожній.
-2. Відкрити кошик і натиснути **Checkout**.
-3. Заповнити First Name, Last Name, Postal Code і натиснути **Continue**.
+**Шкали.**
+Severity означає вплив на систему: Critical, Major, Minor, Trivial.
+Priority означає, наскільки терміново виправляти: High, Medium, Low.
+
+**Середовище.**
+UI: Chromium (Playwright 1.65), Windows 11 / Ubuntu (CI), https://www.saucedemo.com.
+API: https://restful-booker.herokuapp.com, запити з заголовками `Content-Type: application/json` і `Accept: application/json`.
+
+### BUG-UI-01. Замовлення оформлюється з порожнім кошиком
+
+| Severity | Priority | Компонент | Тест |
+| --- | --- | --- | --- |
+| Major | High | Checkout | [known-bugs.spec.ts](tests/ui/known-bugs.spec.ts) |
+
+**Передумови:** користувач `standard_user` увійшов у систему, кошик порожній.
+
+**STR**
+1. Натиснути іконку кошика.
+2. Натиснути **Checkout**.
+3. Заповнити First Name, Last Name, Postal Code будь-якими значеннями і натиснути **Continue**.
 4. Натиснути **Finish**.
 
-**Очікувано:** з порожнім кошиком чекаут недоступний (кнопку вимкнено або показано повідомлення), замовлення не створюється.
-**Фактично:** Overview показує `Item total: $0`, `Tax: $0.00`, `Total: $0.00`. Після Finish зʼявляється «Thank you for your order!».
+**ER:** чекаут із порожнім кошиком недоступний: кнопка **Checkout** вимкнена або показано повідомлення. Замовлення не створюється.
 
-### BUG-UI-02. Поля чекауту приймають лише пробіли (Minor)
-**Кроки**
-1. Додати товар до кошика і натиснути **Checkout**.
-2. У First Name, Last Name і Postal Code ввести по три пробіли.
+**AR:** відкривається Overview з `Item total: $0`, `Tax: $0.00`, `Total: $0.00`. Після **Finish** показано «Thank you for your order!».
+
+### BUG-UI-02. Поля чекауту приймають значення з одних пробілів
+
+| Severity | Priority | Компонент | Тест |
+| --- | --- | --- | --- |
+| Minor | Medium | Checkout: Your Information | [known-bugs.spec.ts](tests/ui/known-bugs.spec.ts) |
+
+**Передумови:** `standard_user` увійшов у систему, у кошику є щонайменше один товар.
+
+**STR**
+1. Відкрити кошик і натиснути **Checkout**.
+2. У поля First Name, Last Name і Postal Code ввести по три пробіли.
 3. Натиснути **Continue**.
 
-**Очікувано:** значення обрізаються перед валідацією, показано `Error: First Name is required`.
-**Фактично:** відкривається Overview (`/checkout-step-two.html`), і замовлення можна завершити.
+**ER:** значення обрізаються перед валідацією, показано `Error: First Name is required`, користувач лишається на кроці Your Information.
 
-### BUG-UI-03. Кошик попереднього користувача потрапляє до наступного (Major, приватність)
-**Кроки**
-1. Увійти як `standard_user`, додати «Sauce Labs Backpack». Лічильник показує 1.
-2. Меню, потім **Logout**.
-3. У тому ж браузері увійти як `visual_user`.
+**AR:** відкривається Overview (`/checkout-step-two.html`), замовлення можна завершити з порожніми за змістом даними покупця.
 
-**Очікувано:** кошик нового користувача порожній.
-**Фактично:** лічильник показує 1, і в кошику `visual_user` лежить чужий Backpack.
-Кошик зберігається в `localStorage` (`cart-contents`), і логаут його не очищає. Очищає лише «Reset App State».
-На спільному компʼютері це витік даних між акаунтами.
+### BUG-UI-03. Кошик попереднього користувача потрапляє до наступного
 
-### BUG-UI-04. Прямі посилання на сторінки застосунку повертають HTTP 404 (Minor)
-**Кроки**
-1. Відкрити `https://www.saucedemo.com/cart.html` у новій вкладці (DevTools, Network) або виконати `curl -I` на цю адресу.
+| Severity | Priority | Компонент | Тест |
+| --- | --- | --- | --- |
+| Major | High | Cart, Logout (приватність) | [known-bugs.spec.ts](tests/ui/known-bugs.spec.ts) |
 
-**Очікувано:** `200 OK`.
-**Фактично:** `404 Not Found`, і сторінку дорисовує fallback GitHub Pages (`404.html` з редіректом на `/?/cart.html`). Так само відповідають `/inventory.html` і `/checkout-step-one.html`, а `/` дає 200.
-Через це моніторинг, лінк-чекери й пошукові роботи вважають сторінки застосунку битими.
+**Передумови:** чиста сесія браузера, кошик порожній.
 
-### BUG-API-01. `POST /auth` з невірним паролем повертає 200 OK (Major)
-**Кроки**
-1. `POST /auth` з тілом `{"username":"admin","password":"wrong-password"}`.
+**STR**
+1. Увійти як `standard_user`.
+2. Додати до кошика «Sauce Labs Backpack». Лічильник кошика показує `1`.
+3. Відкрити меню (☰) і натиснути **Logout**.
+4. У тій самій вкладці увійти як `visual_user` / `secret_sauce`.
+5. Відкрити кошик.
 
-**Очікувано:** `401 Unauthorized`.
-**Фактично:** `200 OK` з тілом `{"reason":"Bad credentials"}`. Клієнт, який перевіряє лише статус, вважатиме вхід успішним.
+**ER:** кошик `visual_user` порожній, лічильника немає.
 
-### BUG-API-02. `POST /booking` без обовʼязкових полів повертає 500 (Major)
-**Кроки**
-1. `POST /booking` з тілом `{"firstname":"OnlyFirstName"}`.
+**AR:** лічильник показує `1`, у кошику `visual_user` лежить «Sauce Labs Backpack» попереднього користувача.
 
-**Очікувано:** `400 Bad Request` з описом, яких полів бракує.
-**Фактично:** `500 Internal Server Error`. Помилка валідації видається за падіння сервера.
+**Примітка:** вміст кошика зберігається в `localStorage` (`cart-contents`), і логаут його не очищає. Очищає лише **Reset App State**. На спільному комп'ютері дані одного акаунта стають видимі іншому.
 
-### BUG-API-03. Можна створити бронювання, яке закінчується раніше, ніж починається (Major)
-**Кроки**
-1. `POST /booking` з валідним тілом, але `checkin` = `2026-12-15`, `checkout` = `2026-12-05`.
+### BUG-UI-04. Прямі посилання на сторінки застосунку відповідають HTTP 404
 
-**Очікувано:** `400 Bad Request`.
-**Фактично:** `200 OK`, бронювання створено.
+| Severity | Priority | Компонент | Тест |
+| --- | --- | --- | --- |
+| Minor | Low | Хостинг, маршрутизація | [known-bugs.spec.ts](tests/ui/known-bugs.spec.ts) |
 
-### BUG-API-04. Невалідна дата приймається і зберігається зіпсованою (Major)
-**Кроки**
-1. `POST /booking` з `"checkin": "not-a-date"`.
+**Передумови:** немає.
 
-**Очікувано:** `400 Bad Request`.
-**Фактично:** `200 OK`, у базі `"checkin": "0NaN-aN-aN"`.
+**STR**
+1. Виконати `curl -I https://www.saucedemo.com/cart.html` (або відкрити адресу в новій вкладці з DevTools, вкладка Network).
+2. Повторити для `/inventory.html` і `/checkout-step-one.html`.
 
-### BUG-API-05. Немає валідації `totalprice` (Major)
-**Кроки**
-1. `POST /booking` з `"totalprice": -100`.
-2. `POST /booking` з `"totalprice": "abc"`.
+**ER:** `HTTP 200 OK`.
 
-**Очікувано:** `400 Bad Request` в обох випадках.
-**Фактично:** обидва запити дають `200 OK`. Від'ємна ціна зберігається як є, а `"abc"` зберігається як `null`.
+**AR:** `HTTP 404 Not Found`. Сторінку дорисовує fallback GitHub Pages (`404.html` з редіректом на `/?/cart.html`). Корінь `/` відповідає `200`.
 
-### BUG-API-06. Повторне видалення повертає 405 замість 404 (Minor)
-**Кроки**
-1. Створити бронювання.
-2. `DELETE /booking/{id}` з токеном. Відповідь: 201.
-3. Повторити той самий `DELETE`.
+**Примітка:** моніторинг, лінк-чекери й пошукові роботи вважають ці сторінки битими.
 
-**Очікувано:** `404 Not Found`, ресурсу вже немає.
-**Фактично:** `405 Method Not Allowed`. Відповідь вводить в оману, ніби метод не підтримується.
+### BUG-API-01. `POST /auth` з невірним паролем відповідає 200 OK
+
+| Severity | Priority | Ендпоінт | Тест |
+| --- | --- | --- | --- |
+| Major | High | `POST /auth` | [known-bugs.spec.ts](tests/api/known-bugs.spec.ts) |
+
+**Передумови:** немає.
+
+**STR**
+1. Надіслати `POST /auth` з тілом `{"username": "admin", "password": "wrong-password"}`.
+
+**ER:** `401 Unauthorized`.
+
+**AR:** `200 OK`, тіло `{"reason": "Bad credentials"}`.
+
+**Примітка:** клієнт, який перевіряє лише статус-код, вважатиме вхід успішним.
+
+### BUG-API-02. `POST /booking` без обов'язкових полів відповідає 500
+
+| Severity | Priority | Ендпоінт | Тест |
+| --- | --- | --- | --- |
+| Major | Medium | `POST /booking` | [known-bugs.spec.ts](tests/api/known-bugs.spec.ts) |
+
+**Передумови:** немає.
+
+**STR**
+1. Надіслати `POST /booking` з тілом `{"firstname": "OnlyFirstName"}`.
+
+**ER:** `400 Bad Request` з описом полів, яких бракує.
+
+**AR:** `500 Internal Server Error`. Помилка валідації вхідних даних видається за збій сервера.
+
+### BUG-API-03. Створюється бронювання, у якого checkout раніше за checkin
+
+| Severity | Priority | Ендпоінт | Тест |
+| --- | --- | --- | --- |
+| Major | High | `POST /booking` | [known-bugs.spec.ts](tests/api/known-bugs.spec.ts) |
+
+**Передумови:** немає.
+
+**STR**
+1. Надіслати `POST /booking` з валідним тілом, у якому `"bookingdates": {"checkin": "2026-12-15", "checkout": "2026-12-05"}`.
+
+**ER:** `400 Bad Request`, бронювання не створено.
+
+**AR:** `200 OK`, бронювання створено.
+
+### BUG-API-04. Невалідна дата приймається і зберігається зіпсованою
+
+| Severity | Priority | Ендпоінт | Тест |
+| --- | --- | --- | --- |
+| Major | Medium | `POST /booking` | [known-bugs.spec.ts](tests/api/known-bugs.spec.ts) |
+
+**Передумови:** немає.
+
+**STR**
+1. Надіслати `POST /booking` з валідним тілом, у якому `"checkin": "not-a-date"`.
+2. Виконати `GET /booking/{bookingid}` для створеного бронювання.
+
+**ER:** на кроці 1 `400 Bad Request`, бронювання не створено.
+
+**AR:** `200 OK`, у збереженому бронюванні `"checkin": "0NaN-aN-aN"`.
+
+### BUG-API-05. `totalprice` не валідується
+
+| Severity | Priority | Ендпоінт | Тест |
+| --- | --- | --- | --- |
+| Major | High | `POST /booking` | [known-bugs.spec.ts](tests/api/known-bugs.spec.ts) (2 тести) |
+
+**Передумови:** немає.
+
+**STR**
+1. Надіслати `POST /booking` з валідним тілом, у якому `"totalprice": -100`.
+2. Надіслати `POST /booking` з валідним тілом, у якому `"totalprice": "abc"`.
+
+**ER:** `400 Bad Request` в обох випадках.
+
+**AR:** `200 OK` в обох випадках. Від'ємна ціна зберігається як `-100`, а `"abc"` зберігається як `null`.
+
+### BUG-API-06. Повторне видалення відповідає 405 замість 404
+
+| Severity | Priority | Ендпоінт | Тест |
+| --- | --- | --- | --- |
+| Minor | Low | `DELETE /booking/{id}` | [known-bugs.spec.ts](tests/api/known-bugs.spec.ts) |
+
+**Передумови:** отримано токен (`POST /auth`), створено бронювання.
+
+**STR**
+1. Надіслати `DELETE /booking/{id}` з `Cookie: token=<token>`. Відповідь: `201 Created`.
+2. Повторити той самий запит.
+
+**ER:** `404 Not Found`, бо ресурсу вже немає.
+
+**AR:** `405 Method Not Allowed`. Відповідь вводить в оману, ніби метод не підтримується.
 
 ### Спостереження (не баги, питання до команди)
 - `DELETE /booking/{id}` повертає `201 Created`, а `GET /ping` теж `201`. Для REST це нетипово (очікувалось би 204/200), але саме так це описано в apidoc. Тому флоу-тест приймає будь-який 2xx.

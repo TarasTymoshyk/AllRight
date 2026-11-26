@@ -18,6 +18,7 @@ test.describe('Catalog', () => {
 
     await loggedIn.openProduct(name);
     await expect(page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
+    await productPage.waitForLoaded();
     await expect(productPage.name).toHaveText(name);
     await expect(productPage.price).toHaveText(price);
     await expect(productPage.description).toHaveText(description);

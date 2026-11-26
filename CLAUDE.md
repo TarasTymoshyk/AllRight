@@ -24,16 +24,21 @@ Playwright + TypeScript test suite for two public demo systems:
 
 ## Project conventions
 
-- UI: Page Object Model in `tests/ui/pages`. Locators use `getByTestId()`, which maps to
+- UI: Page Object Model in `src/ui/pages`. Locators use `getByTestId()`, which maps to
   saucedemo's `data-test` attribute through `testIdAttribute` in `playwright.config.ts`.
   Use `getByRole` where the accessible name is the point, e.g. "Add to cart" / "Remove".
-- UI login goes through the `loggedIn` fixture in `tests/ui/fixtures.ts`.
-- API: `tests/api/client/BookingClient.ts` returns raw `APIResponse`, so status codes stay
+- UI login goes through the `loggedIn` fixture in `src/ui/fixtures.ts`.
+- API: `src/api/client/BookingClient.ts` returns raw `APIResponse`, so status codes stay
   assertable. The token is sent as `Cookie: token=<token>`.
 - API test data comes from `buildBooking()`. Each booking gets a unique first name, so tests
   stay safe when run in parallel on a shared API. Anything a test creates is pushed to the
   `cleanup` fixture.
 - No `waitForTimeout` and no manual sleeps. Use web-first assertions (`await expect(locator)...`).
+- saucedemo is an SPA: the URL changes before the DOM is re-rendered, and the product page
+  reuses the catalog's `data-test` ids. After navigation, wait for an element that exists
+  only on the new page (a page object's `waitForLoaded()`) before reading its content.
+- A test that touches navigation is checked for stability before it is called done:
+  `npx playwright test <file> --headed --repeat-each=10`.
 - Known bugs live in `known-bugs.spec.ts` with the `@known-bug` tag. Each test body asserts
   the *expected* behaviour.
 - Test titles describe behaviour ("logout ends the session..."), not implementation.

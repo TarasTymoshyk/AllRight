@@ -1,0 +1,15 @@
+{
+  "case": "bonus/cases/01-cart-badge.md",
+  "spec": "tests/ui/generated/01-cart-badge.spec.ts",
+  "passed": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "generated": true,
+      "passed": true,
+      "command": "npx playwright test tests/ui/generated/01-cart-badge.spec.ts --project=ui --reporter=line"
+    }
+  ],
+  "totalCostUsd": 0.3072,
+  "sessionId": "c51b26b7-8e93-412a-9b62-9b78b8a2f50c"
+}

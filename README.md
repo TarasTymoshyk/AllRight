@@ -2,6 +2,7 @@
 
 UI-тести для [saucedemo.com](https://www.saucedemo.com), API-тести для [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html), CI на GitHub Actions.
 Тести написані в парі з ШІ-агентом. Інструкції для агента лежать у [CLAUDE.md](CLAUDE.md), журнал роботи з ним у [AI_WORKLOG.md](AI_WORKLOG.md).
+Бонус, конвеєр «тест-кейс текстом → Playwright-тест», описано в [bonus/README.md](bonus/README.md).
 
 ## Запуск
 
@@ -44,7 +45,9 @@ src/                тестовий фреймворк (без тестів)
     fixtures.ts     api, token, booking, cleanup (видалення створених бронювань)
 tests/              лише специ
   ui/*.spec.ts      login, catalog, sorting, cart, checkout, known-bugs
+  ui/generated/     тести, згенеровані конвеєром із bonus/
   api/*.spec.ts     booking-flow, negative, known-bugs
+bonus/              конвеєр: тест-кейси, generate-test.mts, dom-snapshot.mts, логи прогонів
 ```
 
 ## Що покрито

@@ -1,0 +1,6 @@
+$ npx playwright test tests/ui/generated/02-sort-price-desc.spec.ts --project=ui --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [ui] › tests\ui\generated\02-sort-price-desc.spec.ts:4:3 › Catalog sorting › sorting by "Price (high to low)" orders products from the most to the least expensive
+  1 passed (1.8s)

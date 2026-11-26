@@ -1,0 +1,6 @@
+$ npx playwright test tests/ui/generated/01-cart-badge.spec.ts --project=ui --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [ui] › tests\ui\generated\01-cart-badge.spec.ts:7:3 › Cart badge › badge counts added products and drops to 1 after one is removed in the cart
+  1 passed (1.8s)

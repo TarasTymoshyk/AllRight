@@ -1,0 +1,15 @@
+{
+  "case": "bonus/cases/04-checkout-cancel.md",
+  "spec": "tests/ui/generated/04-checkout-cancel.spec.ts",
+  "passed": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "generated": true,
+      "passed": true,
+      "command": "npx playwright test tests/ui/generated/04-checkout-cancel.spec.ts --project=ui --reporter=line"
+    }
+  ],
+  "totalCostUsd": 0.4657,
+  "sessionId": "8b27b2f5-29c3-4d50-8c56-9a73a0b3475b"
+}

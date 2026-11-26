@@ -1,0 +1,6 @@
+$ npx playwright test tests/ui/generated/03-cart-after-relogin.spec.ts --project=ui --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [ui] › tests\ui\generated\03-cart-after-relogin.spec.ts:7:3 › Cart isolation between users › the next user on the same browser starts with an empty cart after the previous user logs out @known-bug
+  1 passed (12.9s)

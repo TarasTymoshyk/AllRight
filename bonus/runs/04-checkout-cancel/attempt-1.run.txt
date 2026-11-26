@@ -1,0 +1,6 @@
+$ npx playwright test tests/ui/generated/04-checkout-cancel.spec.ts --project=ui --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [ui] › tests\ui\generated\04-checkout-cancel.spec.ts:8:3 › Checkout cancel › cancelling checkout on either step keeps the cart contents
+  1 passed (2.3s)

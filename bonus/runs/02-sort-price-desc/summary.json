@@ -1,0 +1,15 @@
+{
+  "case": "bonus/cases/02-sort-price-desc.md",
+  "spec": "tests/ui/generated/02-sort-price-desc.spec.ts",
+  "passed": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "generated": true,
+      "passed": true,
+      "command": "npx playwright test tests/ui/generated/02-sort-price-desc.spec.ts --project=ui --reporter=line"
+    }
+  ],
+  "totalCostUsd": 0.2478,
+  "sessionId": "df743602-981c-4b2d-b0bd-e50432b264c1"
+}

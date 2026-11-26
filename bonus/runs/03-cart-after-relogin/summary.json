@@ -1,0 +1,15 @@
+{
+  "case": "bonus/cases/03-cart-after-relogin.md",
+  "spec": "tests/ui/generated/03-cart-after-relogin.spec.ts",
+  "passed": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "generated": true,
+      "passed": true,
+      "command": "npx playwright test tests/ui/generated/03-cart-after-relogin.spec.ts --project=ui --reporter=line"
+    }
+  ],
+  "totalCostUsd": 0.3304,
+  "sessionId": "c937fec4-6dec-4b48-ae32-535f59bf8000"
+}
